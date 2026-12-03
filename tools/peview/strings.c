@@ -276,10 +276,10 @@ BOOLEAN NTAPI PvpStringSearchCallback(
     return !!ReadBooleanAcquire(&Context->StopSearch);
 }
 
-static int __cdecl PvpStringsRegionSkipCompare(
-    _In_ void *context,
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI PvpStringsRegionSkipCompare(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID context
     )
 {
     PPV_STRINGS_REGION_SKIP region1 = *(PVOID*)elem1;
@@ -329,7 +329,7 @@ SkipSection:
         PhAddItemList(Context->RegionSkips, skip);
     }
 
-    qsort_s(
+    PhTnSortItems(
         Context->RegionSkips->Items,
         Context->RegionSkips->Count,
         sizeof(PVOID),
@@ -542,10 +542,10 @@ VOID NTAPI PvpStringsSearchControlCallback(
 }
 
 #define SORT_FUNCTION(Column) PvpStringsTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PvpStringsTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PvpStringsTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPV_STRINGS_CONTEXT context = ((PPV_STRINGS_CONTEXT)_context); \
@@ -629,7 +629,7 @@ BOOLEAN NTAPI PvpStringsTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Index),
                     SORT_FUNCTION(SectionName),
@@ -638,7 +638,7 @@ BOOLEAN NTAPI PvpStringsTreeNewCallback(
                     SORT_FUNCTION(Length),
                     SORT_FUNCTION(String),
                 };
-                _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == PV_STRINGS_TREE_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -649,7 +649,7 @@ BOOLEAN NTAPI PvpStringsTreeNewCallback(
 
                 if (sortFunction)
                 {
-                    qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                    PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                 }
 
                 getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;

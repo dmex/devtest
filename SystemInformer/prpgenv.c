@@ -1270,10 +1270,10 @@ VOID PhpExpandAllEnvironmentNodes(
 }
 
 #define SORT_FUNCTION(Column) PhpEnvironmentTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PhpEnvironmentTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PhpEnvironmentTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPH_ENVIRONMENT_CONTEXT context = (PPH_ENVIRONMENT_CONTEXT)_context; \
@@ -1349,12 +1349,12 @@ BOOLEAN NTAPI PhpEnvironmentTreeNewCallback(
             {
                 if (!node)
                 {
-                    static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                    static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                     {
                         SORT_FUNCTION(Name),
                         SORT_FUNCTION(Value)
                     };
-                    _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     static_assert(RTL_NUMBER_OF(sortFunctions) == ENVIRONMENT_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -1365,7 +1365,7 @@ BOOLEAN NTAPI PhpEnvironmentTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                        PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;

@@ -554,9 +554,10 @@ static VOID PhpUpdateServiceNodeKey(
 }
 
 #define SORT_FUNCTION(Column) PhpServiceTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PhpServiceTreeNewCompare##Column( \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PhpServiceTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID Context \
     ) \
 { \
     PPH_SERVICE_NODE node1 = *(PPH_SERVICE_NODE *)_elem1; \
@@ -1038,7 +1039,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Name),
                     SORT_FUNCTION(Pid),
@@ -1058,7 +1059,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
                     SORT_FUNCTION(ExitCode),
                     SORT_FUNCTION(UserName),
                 };
-                _CoreCrtNonSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == PHSVTLC_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -1077,7 +1078,7 @@ BOOLEAN NTAPI PhpServiceTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort(ServiceNodeList->Items, ServiceNodeList->Count, sizeof(PVOID), sortFunction);
+                        PhTnSortItems(ServiceNodeList->Items, ServiceNodeList->Count, sizeof(PVOID), sortFunction, NULL);
                     }
                 }
 

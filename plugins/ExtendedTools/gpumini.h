@@ -20,14 +20,16 @@ BOOLEAN EtpGpuListSectionCallback(
     _In_opt_ PVOID Parameter2
     );
 
-int __cdecl EtpGpuListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
-int __cdecl EtpGpuListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
 BOOLEAN EtpGpuMemoryListSectionCallback(
@@ -37,14 +39,16 @@ BOOLEAN EtpGpuMemoryListSectionCallback(
     _In_opt_ PVOID Parameter2
     );
 
-int __cdecl EtpGpuMemoryListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuMemoryListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
-int __cdecl EtpGpuMemoryListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuMemoryListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
 #endif

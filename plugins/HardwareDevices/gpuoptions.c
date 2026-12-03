@@ -36,9 +36,10 @@ typedef struct _GPU_ENUM_ENTRY
     LUID AdapterLuid;
 } GPU_ENUM_ENTRY, *PGPU_ENUM_ENTRY;
 
-static int __cdecl GraphicsDeviceEntryCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI GraphicsDeviceEntryCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PGPU_ENUM_ENTRY entry1 = *(PGPU_ENUM_ENTRY*)elem1;
@@ -484,7 +485,7 @@ VOID FindGraphicsDevices(
     }
 
     // Sort the entries
-    qsort(deviceList->Items, deviceList->Count, sizeof(PVOID), GraphicsDeviceEntryCompareFunction);
+    PhTnSortItems(deviceList->Items, deviceList->Count, sizeof(PVOID), GraphicsDeviceEntryCompareFunction, NULL);
 
     PhAcquireQueuedLockShared(&GraphicsDevicesListLock);
     for (ULONG i = 0; i < deviceList->Count; i++)

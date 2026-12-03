@@ -402,10 +402,10 @@ VOID AtpShowContextMenu(
     PhDereferenceObject(tools);
 }
 
-int __cdecl AtpToolsSortFunction(
-    _In_ void* Context,
-    _In_ const void* Elem1,
-    _In_ const void* Elem2
+LONG NTAPI AtpToolsSortFunction(
+    _In_ PCVOID Elem1,
+    _In_ PCVOID Elem2,
+    _In_opt_ PVOID Context
     )
 {
     PAT_TOOLS_CONTEXT context = Context;
@@ -486,7 +486,7 @@ BOOLEAN NTAPI AtpToolsTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), AtpToolsSortFunction, context);
+                PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), AtpToolsSortFunction, context);
 
                 getChildren->Children = (PPH_TREENEW_NODE*)context->NodeList->Items;
                 getChildren->NumberOfChildren = context->NodeList->Count;
@@ -892,10 +892,10 @@ VOID AtpRefreshAgents(
     EnableWindow(GetDlgItem(Context->WindowHandle, IDC_REVOKE_GRANTS), selectedNode != NULL);
 }
 
-int __cdecl AtpAgentsSortFunction(
-    _In_ void* Context,
-    _In_ const void* Elem1,
-    _In_ const void* Elem2
+LONG NTAPI AtpAgentsSortFunction(
+    _In_ PCVOID Elem1,
+    _In_ PCVOID Elem2,
+    _In_opt_ PVOID Context
     )
 {
     PAT_AGENTS_CONTEXT context = Context;
@@ -952,7 +952,7 @@ BOOLEAN NTAPI AtpAgentsTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), AtpAgentsSortFunction, context);
+                PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), AtpAgentsSortFunction, context);
 
                 getChildren->Children = (PPH_TREENEW_NODE*)context->NodeList->Items;
                 getChildren->NumberOfChildren = context->NodeList->Count;

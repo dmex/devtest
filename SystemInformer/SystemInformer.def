@@ -1353,6 +1353,9 @@ EXPORTS
     PhWalkThreadStack
     PhWriteMiniDumpProcess
 
+; treenew
+    PhTnSortItems
+
 ; verify
     PhFreeVerifySignatures
     PhGetSignerNameFromCertificate

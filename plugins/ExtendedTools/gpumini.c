@@ -54,8 +54,8 @@ BOOLEAN EtpGpuListSectionCallback(
         {
             PPH_MINIINFO_LIST_SECTION_SORT_LIST sortList = Parameter1;
 
-            qsort(sortList->List->Items, sortList->List->Count,
-                sizeof(PPH_PROCESS_NODE), EtpGpuListSectionProcessCompareFunction);
+            PhTnSortItems(sortList->List->Items, sortList->List->Count,
+                sizeof(PPH_PROCESS_NODE), EtpGpuListSectionProcessCompareFunction, NULL);
         }
         return TRUE;
     case MiListSectionAssignSortData:
@@ -82,8 +82,8 @@ BOOLEAN EtpGpuListSectionCallback(
         {
             PPH_MINIINFO_LIST_SECTION_SORT_LIST sortList = Parameter1;
 
-            qsort(sortList->List->Items, sortList->List->Count,
-                sizeof(PPH_MINIINFO_LIST_SECTION_SORT_DATA), EtpGpuListSectionNodeCompareFunction);
+            PhTnSortItems(sortList->List->Items, sortList->List->Count,
+                sizeof(PPH_MINIINFO_LIST_SECTION_SORT_DATA), EtpGpuListSectionNodeCompareFunction, NULL);
         }
         return TRUE;
     case MiListSectionGetUsageText:
@@ -108,9 +108,10 @@ BOOLEAN EtpGpuListSectionCallback(
     return FALSE;
 }
 
-int __cdecl EtpGpuListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     int result;
@@ -129,9 +130,10 @@ int __cdecl EtpGpuListSectionProcessCompareFunction(
     return result;
 }
 
-int __cdecl EtpGpuListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_MINIINFO_LIST_SECTION_SORT_DATA data1 = *(PPH_MINIINFO_LIST_SECTION_SORT_DATA *)elem1;
@@ -171,8 +173,8 @@ BOOLEAN EtpGpuMemoryListSectionCallback(
         {
             PPH_MINIINFO_LIST_SECTION_SORT_LIST sortList = Parameter1;
 
-            qsort(sortList->List->Items, sortList->List->Count,
-                sizeof(PPH_PROCESS_NODE), EtpGpuMemoryListSectionProcessCompareFunction);
+            PhTnSortItems(sortList->List->Items, sortList->List->Count,
+                sizeof(PPH_PROCESS_NODE), EtpGpuMemoryListSectionProcessCompareFunction, NULL);
         }
         return TRUE;
     case MiListSectionAssignSortData:
@@ -199,8 +201,8 @@ BOOLEAN EtpGpuMemoryListSectionCallback(
         {
             PPH_MINIINFO_LIST_SECTION_SORT_LIST sortList = Parameter1;
 
-            qsort(sortList->List->Items, sortList->List->Count,
-                sizeof(PPH_MINIINFO_LIST_SECTION_SORT_DATA), EtpGpuMemoryListSectionNodeCompareFunction);
+            PhTnSortItems(sortList->List->Items, sortList->List->Count,
+                sizeof(PPH_MINIINFO_LIST_SECTION_SORT_DATA), EtpGpuMemoryListSectionNodeCompareFunction, NULL);
         }
         return TRUE;
     case MiListSectionGetUsageText:
@@ -221,9 +223,10 @@ BOOLEAN EtpGpuMemoryListSectionCallback(
     return FALSE;
 }
 
-int __cdecl EtpGpuMemoryListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuMemoryListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_PROCESS_NODE node1 = *(PPH_PROCESS_NODE *)elem1;
@@ -234,9 +237,10 @@ int __cdecl EtpGpuMemoryListSectionProcessCompareFunction(
     return uint64cmp(block2->GpuDedicatedUsage, block1->GpuDedicatedUsage);
 }
 
-int __cdecl EtpGpuMemoryListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpGpuMemoryListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_MINIINFO_LIST_SECTION_SORT_DATA data1 = *(PPH_MINIINFO_LIST_SECTION_SORT_DATA *)elem1;

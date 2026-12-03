@@ -36,9 +36,10 @@ typedef struct _NET_ENUM_ENTRY
     PPH_STRING DevicePath;
 } NET_ENUM_ENTRY, *PNET_ENUM_ENTRY;
 
-static int __cdecl AdapterEntryCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI AdapterEntryCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PNET_ENUM_ENTRY entry1 = *(PNET_ENUM_ENTRY *)elem1;
@@ -595,7 +596,7 @@ VOID FindNetworkAdapters(
         PhDevFreeObjects(deviceCount, deviceObjects);
 
         // Sort the entries
-        qsort(deviceList->Items, deviceList->Count, sizeof(PVOID), AdapterEntryCompareFunction);
+        PhTnSortItems(deviceList->Items, deviceList->Count, sizeof(PVOID), AdapterEntryCompareFunction, NULL);
 
         PhAcquireQueuedLockShared(&NetworkDevicesListLock);
         for (ULONG i = 0; i < deviceList->Count; i++)

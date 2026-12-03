@@ -121,10 +121,10 @@ typedef struct _PH_HANDLE_OBJECT_TREE_ROOT_NODE
 } PH_HANDLE_OBJECT_TREE_ROOT_NODE, *PPH_HANDLE_OBJECT_TREE_ROOT_NODE;
 
 #define SORT_FUNCTION(Column) PhpHandleObjectTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PhpHandleObjectTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PhpHandleObjectTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPH_HANDLE_SEARCH_CONTEXT context = ((PPH_HANDLE_SEARCH_CONTEXT)_context); \
@@ -332,7 +332,7 @@ BOOLEAN NTAPI PhpHandleObjectTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Process),
                     SORT_FUNCTION(Type),
@@ -342,7 +342,7 @@ BOOLEAN NTAPI PhpHandleObjectTreeNewCallback(
                     SORT_FUNCTION(OriginalName),
                     SORT_FUNCTION(GrantedAccess),
                 };
-                _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == PH_OBJECT_SEARCH_TREE_COLUMN_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -353,7 +353,7 @@ BOOLEAN NTAPI PhpHandleObjectTreeNewCallback(
 
                 if (sortFunction)
                 {
-                    qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                    PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                 }
 
                 getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;
@@ -633,9 +633,10 @@ VOID PhpInitializeFindObjMenu(
     PhEnableEMenuItem(Menu, ID_OBJECT_CLOSE, allCanBeClosed);
 }
 
-static int __cdecl PhpStringObjectTypeCompare(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI PhpStringObjectTypeCompare(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_STRING entry1 = *(PPH_STRING *)elem1;
@@ -717,7 +718,7 @@ VOID PhpPopulateObjectTypes(
     }
 
     // Sort the object types.
-    qsort(objectTypeList->Items, objectTypeList->Count, sizeof(PVOID), PhpStringObjectTypeCompare);
+    PhTnSortItems(objectTypeList->Items, objectTypeList->Count, sizeof(PVOID), PhpStringObjectTypeCompare, NULL);
 
     // Set the font, add the dropdown entries and adjust the dropdown width.
     {

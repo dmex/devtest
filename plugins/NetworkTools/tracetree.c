@@ -59,10 +59,10 @@ PTRACERT_ROOT_NODE TracertTreeCreateNode(
 }
 
 #define SORT_FUNCTION(Column) TracertTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl TracertTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI TracertTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PTRACERT_ROOT_NODE node1 = *(PTRACERT_ROOT_NODE*)_elem1; \
@@ -331,7 +331,7 @@ BOOLEAN NTAPI TracertTreeNewCallback(
                     SORT_FUNCTION(Hostname),
                     SORT_FUNCTION(Country),
                 };
-                int (__cdecl *sortFunction)(void *, const void *, const void *);
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == TREE_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -342,7 +342,7 @@ BOOLEAN NTAPI TracertTreeNewCallback(
 
                 if (sortFunction)
                 {
-                    qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                    PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                 }
 
                 getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;

@@ -912,9 +912,10 @@ ULONG EspTriggerTypeStringToInteger(
     return 0;
 }
 
-static int __cdecl EtwPublisherByNameCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI EtwPublisherByNameCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PETW_PUBLISHER_ENTRY entry1 = (PETW_PUBLISHER_ENTRY)elem1;
@@ -971,7 +972,7 @@ VOID EspFixServiceTriggerControls(
                 if (NT_SUCCESS(EspEnumerateEtwPublishers(&entries, &numberOfEntries)))
                 {
                     // Sort the list by name.
-                    qsort(entries, numberOfEntries, sizeof(ETW_PUBLISHER_ENTRY), EtwPublisherByNameCompareFunction);
+                    PhTnSortItems(entries, numberOfEntries, sizeof(ETW_PUBLISHER_ENTRY), EtwPublisherByNameCompareFunction, NULL);
 
                     for (i = 0; i < numberOfEntries; i++)
                     {

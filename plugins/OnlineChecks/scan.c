@@ -1458,10 +1458,10 @@ VOID ProcessScanItemsSubmit(
     PhFree(ids);
 }
 
-int _cdecl CompareScanHashPointers(
-    _In_opt_ void* Context,
-    _In_ const void* Lhs,
-    _In_ const void* Rhs
+LONG NTAPI CompareScanHashPointers(
+    _In_ PCVOID Lhs,
+    _In_ PCVOID Rhs,
+    _In_opt_ PVOID Context
     )
 {
     PSCAN_HASH hashLhs = *(PSCAN_HASH*)Lhs;
@@ -1513,7 +1513,7 @@ VOID CreateProcessScanHashContexts(
     // deduplication based on the pointer. Then return a deduplicated array of
     // contexts.
     //
-    qsort_s(Hashes, Count, sizeof(PSCAN_HASH), CompareScanHashPointers, NULL);
+    PhTnSortItems(Hashes, Count, sizeof(PSCAN_HASH), CompareScanHashPointers, NULL);
 
     contexts = PhAllocateZero(Count * sizeof(PROCESS_SCAN_HASH_CONTEXT));
 

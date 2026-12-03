@@ -890,10 +890,10 @@ VOID WepDestroyWindowNode(
 }
 
 #define SORT_FUNCTION(Column) WepWindowTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl WepWindowTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI WepWindowTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PWE_WINDOW_TREE_CONTEXT context = (PWE_WINDOW_TREE_CONTEXT)_context; \
@@ -993,7 +993,7 @@ BOOLEAN NTAPI WepWindowTreeNewCallback(
 
                     if (context->ViewMode == WeWindowViewModeParentChild)
                     {
-                        qsort_s(
+                        PhTnSortItems(
                             context->NodeRootList->Items,
                             context->NodeRootList->Count,
                             sizeof(PVOID),
@@ -1019,7 +1019,7 @@ BOOLEAN NTAPI WepWindowTreeNewCallback(
             {
                 if (!node)
                 {
-                    static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                    static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                     {
                         SORT_FUNCTION(Class),
                         SORT_FUNCTION(Handle),
@@ -1028,7 +1028,7 @@ BOOLEAN NTAPI WepWindowTreeNewCallback(
                         SORT_FUNCTION(Thread),
                         SORT_FUNCTION(Module)
                     };
-                    _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     static_assert(RTL_NUMBER_OF(sortFunctions) == WEWNTLC_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -1039,7 +1039,7 @@ BOOLEAN NTAPI WepWindowTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                        PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;

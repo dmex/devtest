@@ -583,10 +583,10 @@ INT_PTR CALLBACK WaitChainDlgProc(
 }
 
 #define SORT_FUNCTION(Column) WctTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl WctTreeNewCompare##Column( \
-    _In_ void* _context, \
-    _In_ void const* _elem1, \
-    _In_ void const* _elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI WctTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PWCT_TREE_CONTEXT context = _context; \
@@ -691,7 +691,7 @@ BOOLEAN NTAPI WtcWaitTreeNewCallback(
             {
                 if (!node)
                 {
-                    static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                    static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                     {
                         SORT_FUNCTION(Type),
                         SORT_FUNCTION(Status),
@@ -703,7 +703,7 @@ BOOLEAN NTAPI WtcWaitTreeNewCallback(
                         SORT_FUNCTION(WaitTime),
                         SORT_FUNCTION(ContextSwitch),
                     };
-                    _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     static_assert(RTL_NUMBER_OF(sortFunctions) == TREE_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -714,7 +714,7 @@ BOOLEAN NTAPI WtcWaitTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                        PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE*)context->NodeList->Items;

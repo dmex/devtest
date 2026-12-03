@@ -53,9 +53,10 @@ PPH_STRING NormalizeRaplDeviceInterfacePath(
  * \param elem2 Second sort element.
  * \return Comparison result suitable for qsort.
  */
-static int __cdecl RaplDeviceEntryCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI RaplDeviceEntryCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PRAPL_ENUM_ENTRY entry1 = *(PRAPL_ENUM_ENTRY*)elem1;
@@ -765,7 +766,7 @@ VOID FindRaplDevices(
     PhDevFreeObjects(deviceCount, deviceObjects);
 
     // Sort the entries
-    qsort(deviceList->Items, deviceList->Count, sizeof(PVOID), RaplDeviceEntryCompareFunction);
+    PhTnSortItems(deviceList->Items, deviceList->Count, sizeof(PVOID), RaplDeviceEntryCompareFunction, NULL);
 
     PhAcquireQueuedLockShared(&RaplDevicesListLock);
     for (ULONG i = 0; i < deviceList->Count; i++)

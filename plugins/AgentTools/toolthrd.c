@@ -842,10 +842,10 @@ typedef struct _AT_STACK_THREAD
     ULONG WaitTime;
 } AT_STACK_THREAD, *PAT_STACK_THREAD;
 
-int __cdecl AtpCompareStackThreads(
-    _In_ void* Context,
-    _In_ const void* Elem1,
-    _In_ const void* Elem2
+LONG NTAPI AtpCompareStackThreads(
+    _In_ PCVOID Elem1,
+    _In_ PCVOID Elem2,
+    _In_opt_ PVOID Context
     )
 {
     PAT_STACK_THREAD thread1 = (PAT_STACK_THREAD)Elem1;
@@ -969,7 +969,7 @@ VOID AtpGetProcessStacks(
     }
 
     if (threadCount > 1)
-        qsort_s(threads, threadCount, sizeof(AT_STACK_THREAD), AtpCompareStackThreads, order);
+        PhTnSortItems(threads, threadCount, sizeof(AT_STACK_THREAD), AtpCompareStackThreads, order);
 
     walkCount = (ULONG)min(threadCount, maximumThreads);
 

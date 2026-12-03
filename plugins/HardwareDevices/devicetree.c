@@ -81,9 +81,10 @@ static PPH_TN_FILTER_ENTRY DeviceTreeFilterEntry = NULL;
 static PH_CALLBACK_REGISTRATION SearchChangedRegistration = { 0 };
 static PPH_POINTER_LIST DeviceNodeStateList = NULL;
 
-static int __cdecl DeviceListSortByNameFunction(
-    const void* Left,
-    const void* Right
+static LONG NTAPI DeviceListSortByNameFunction(
+    _In_ PCVOID Left,
+    _In_ PCVOID Right,
+    _In_opt_ PVOID Context
     )
 {
     PDEVICE_NODE lhsNode;
@@ -99,9 +100,10 @@ static int __cdecl DeviceListSortByNameFunction(
     return PhCompareStringWithNull(lhs->AsString, rhs->AsString, TRUE);
 }
 
-static int __cdecl DeviceNodeSortFunction(
-    const void* Left,
-    const void* Right
+static LONG NTAPI DeviceNodeSortFunction(
+    _In_ PCVOID Left,
+    _In_ PCVOID Right,
+    _In_opt_ PVOID Context
     )
 {
     PDEVICE_NODE lhsItem;
@@ -239,7 +241,7 @@ PDEVICE_NODE DeviceTreeCreateNode(
 
     if (SortNameDevices)
     {
-        qsort(node->Children->Items, node->Children->Count, sizeof(PVOID), DeviceListSortByNameFunction);
+        PhTnSortItems(node->Children->Items, node->Children->Count, sizeof(PVOID), DeviceListSortByNameFunction, NULL);
     }
 
     PhAddItemList(Nodes, node);
@@ -273,11 +275,11 @@ PDEVICE_TREE DeviceTreeCreate(
 
         if (SortNameDevices)
         {
-            qsort(tree->Roots->Items, tree->Roots->Count, sizeof(PVOID), DeviceListSortByNameFunction);
+            PhTnSortItems(tree->Roots->Items, tree->Roots->Count, sizeof(PVOID), DeviceListSortByNameFunction, NULL);
         }
     }
 
-    qsort(tree->Nodes->Items, tree->Nodes->Count, sizeof(PVOID), DeviceNodeSortFunction);
+    PhTnSortItems(tree->Nodes->Items, tree->Nodes->Count, sizeof(PVOID), DeviceNodeSortFunction, NULL);
 
     tree->Tree = PhReferenceObject(Tree);
 
@@ -464,10 +466,10 @@ VOID NTAPI DeviceTreeSearchChangedHandler(
         PhApplyTreeNewFilters(&DeviceTreeFilterSupport);
 }
 
-static int __cdecl DeviceTreeSortFunction(
-    void* Context,
-    const void* Left,
-    const void* Right
+static LONG NTAPI DeviceTreeSortFunction(
+    _In_ PCVOID Left,
+    _In_ PCVOID Right,
+    _In_opt_ PVOID Context
     )
 {
     PDEVICE_TREE_SORT_CONTEXT context = Context;
@@ -723,7 +725,7 @@ BOOLEAN NTAPI DeviceTreeCallback(
                 {
                     if (sortContext.SortColumn < PhMaxDeviceProperty)
                     {
-                        qsort_s(
+                        PhTnSortItems(
                             sortList->Items,
                             sortList->Count,
                             sizeof(PVOID),

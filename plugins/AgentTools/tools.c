@@ -637,10 +637,10 @@ VOID AtpInitializeSortEntry(
     }
 }
 
-int __cdecl AtpCompareRowSortEntries(
-    _In_ void* Context,
-    _In_ const void* Elem1,
-    _In_ const void* Elem2
+LONG NTAPI AtpCompareRowSortEntries(
+    _In_ PCVOID Elem1,
+    _In_ PCVOID Elem2,
+    _In_opt_ PVOID Context
     )
 {
     PAT_ROWS rows = Context;
@@ -708,7 +708,7 @@ VOID AtpSortRows(
     for (i = 0; i < Rows->Rows->Count; i++)
         AtpInitializeSortEntry(&entries[i], Rows->Rows->Items[i], i, key->Buffer);
 
-    qsort_s(entries, Rows->Rows->Count, sizeof(AT_ROW_SORT_ENTRY), AtpCompareRowSortEntries, Rows);
+    PhTnSortItems(entries, Rows->Rows->Count, sizeof(AT_ROW_SORT_ENTRY), AtpCompareRowSortEntries, Rows);
 
     for (i = 0; i < Rows->Rows->Count; i++)
     {

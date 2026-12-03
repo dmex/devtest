@@ -395,9 +395,10 @@ VOID PhTickNetworkNodes(
 }
 
 #define SORT_FUNCTION(Column) PhpNetworkTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PhpNetworkTreeNewCompare##Column( \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PhpNetworkTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID Context \
     ) \
 { \
     PPH_NETWORK_NODE node1 = *(PPH_NETWORK_NODE *)_elem1; \
@@ -610,7 +611,7 @@ BOOLEAN NTAPI PhpNetworkTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Process),
                     SORT_FUNCTION(Pid),
@@ -627,7 +628,7 @@ BOOLEAN NTAPI PhpNetworkTreeNewCallback(
                     SORT_FUNCTION(TimeStamp),
                     SORT_FUNCTION(HvService),
                 };
-                _CoreCrtNonSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == PHNETLC_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -646,7 +647,7 @@ BOOLEAN NTAPI PhpNetworkTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort(NetworkNodeList->Items, NetworkNodeList->Count, sizeof(PVOID), sortFunction);
+                        PhTnSortItems(NetworkNodeList->Items, NetworkNodeList->Count, sizeof(PVOID), sortFunction, NULL);
                     }
                 }
 

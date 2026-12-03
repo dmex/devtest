@@ -516,9 +516,10 @@ PDNA_NODE FindAssemblyNode3(
  * \param elem2 Pointer to the second DNA_NODE pointer.
  * \return Negative if elem1 < elem2, zero if equal, positive if elem1 > elem2.
  */
-static int __cdecl AssemblyNodeNameCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI AssemblyNodeNameCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PDNA_NODE node1 = *(PDNA_NODE *)elem1;
@@ -534,9 +535,10 @@ static int __cdecl AssemblyNodeNameCompareFunction(
  * \param elem2 Pointer to the second DNA_NODE pointer.
  * \return Negative if elem1 < elem2, zero if equal, positive if elem1 > elem2.
  */
-static int __cdecl AppdomainNodeTypeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI AppdomainNodeTypeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PDNA_NODE node1 = *(PDNA_NODE *)elem1;
@@ -781,10 +783,10 @@ VOID DotNetAsmShowContextMenu(
 }
 
 #define SORT_FUNCTION(Column) DotNetAsmTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl DotNetAsmTreeNewCompare##Column( \
-    _In_ void* _context, \
-    _In_ void const* _elem1, \
-    _In_ void const* _elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI DotNetAsmTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PASMPAGE_CONTEXT context = _context; \
@@ -875,14 +877,14 @@ BOOLEAN NTAPI DotNetAsmTreeNewCallback(
                     getChildren->Children = (PPH_TREENEW_NODE*)context->NodeRootList->Items;
                     getChildren->NumberOfChildren = context->NodeRootList->Count;
 
-                    qsort(context->NodeRootList->Items, context->NodeRootList->Count, sizeof(PVOID), AppdomainNodeTypeCompareFunction);
+                    PhTnSortItems(context->NodeRootList->Items, context->NodeRootList->Count, sizeof(PVOID), AppdomainNodeTypeCompareFunction, NULL);
                 }
                 else
                 {
                     if (node->Type == DNA_TYPE_APPDOMAIN || node == context->ClrV2Node)
                     {
                         // Sort the assemblies.
-                        qsort(node->Children->Items, node->Children->Count, sizeof(PVOID), AssemblyNodeNameCompareFunction);
+                        PhTnSortItems(node->Children->Items, node->Children->Count, sizeof(PVOID), AssemblyNodeNameCompareFunction, NULL);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE*)node->Children->Items;
@@ -903,7 +905,7 @@ BOOLEAN NTAPI DotNetAsmTreeNewCallback(
                         SORT_FUNCTION(BaseAddress),
                         SORT_FUNCTION(Mvid),
                     };
-                    int (__cdecl* sortFunction)(void*, void const*, void const*);
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     static_assert(RTL_NUMBER_OF(sortFunctions) == DNATNC_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -914,7 +916,7 @@ BOOLEAN NTAPI DotNetAsmTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                        PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE*)context->NodeList->Items;

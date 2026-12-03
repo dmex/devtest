@@ -259,10 +259,10 @@ VOID PvDestroyLayoutNode(
 }
 
 #define SORT_FUNCTION(Column) PvLayoutTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PvLayoutTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PvLayoutTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPV_LAYOUT_NODE node1 = *(PPV_LAYOUT_NODE *)_elem1; \

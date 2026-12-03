@@ -87,9 +87,10 @@ VOID NTAPI MenuItemCallback(
     }
 }
 
-static int __cdecl ServiceForServicesMenuCompare(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI ServiceForServicesMenuCompare(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_SERVICE_ITEM serviceItem1 = *(PPH_SERVICE_ITEM *)elem1;
@@ -142,7 +143,7 @@ VOID NTAPI ProcessMenuInitializingCallback(
         PhReleaseQueuedLockShared(&processItem->ServiceListLock);
 
         // Sort the service list.
-        qsort(serviceList->Items, serviceList->Count, sizeof(PPH_SERVICE_ITEM), ServiceForServicesMenuCompare);
+        PhTnSortItems(serviceList->Items, serviceList->Count, sizeof(PPH_SERVICE_ITEM), ServiceForServicesMenuCompare, NULL);
 
         // If there is only one service:
         // * We use the text "Service (Xxx)".
@@ -453,7 +454,7 @@ VOID MiListSectionMenuInitializingCallback(
         PhReleaseQueuedLockShared(&processItem->ServiceListLock);
 
         // Sort the service list.
-        qsort(serviceList->Items, serviceList->Count, sizeof(PPH_SERVICE_ITEM), ServiceForServicesMenuCompare);
+        PhTnSortItems(serviceList->Items, serviceList->Count, sizeof(PPH_SERVICE_ITEM), ServiceForServicesMenuCompare, NULL);
 
         // If there is only one service:
         // * We use the text "Service (Xxx)".

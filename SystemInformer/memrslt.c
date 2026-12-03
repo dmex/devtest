@@ -217,10 +217,10 @@ static VOID FilterResults(
 }
 
 #define PHP_MAKE_MEMORY_COMPARE_FUNC(Name, Expression) \
-LONG __cdecl PhpMemoryResults##Name##CompareFunction( \
-    _In_ void* Context, \
-    _In_ void const* Item1, \
-    _In_ void const* Item2 \
+LONG NTAPI PhpMemoryResults##Name##CompareFunction( \
+    _In_ PCVOID Item1, \
+    _In_ PCVOID Item2, \
+    _In_opt_ PVOID Context \
     ) \
 { \
     PMEMORY_RESULTS_CONTEXT context = Context; \
@@ -295,7 +295,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
             context->SortColumn = 0;
             context->SortOrder = AscendingSortOrder;
             ExtendedListView_SetSort(lvHandle, 0, AscendingSortOrder);
-            qsort_s(context->Results->Items, context->Results->Count, sizeof(PVOID), PhpMemoryResultsAddressCompareFunction, context);
+            PhTnSortItems(context->Results->Items, context->Results->Count, sizeof(PVOID), PhpMemoryResultsAddressCompareFunction, context);
 
             PhInitializeLayoutManager(&context->LayoutManager, hwndDlg);
             PhAddLayoutItem(&context->LayoutManager, context->ListViewHandle, NULL, PH_ANCHOR_ALL);
@@ -731,7 +731,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
             case LVN_COLUMNCLICK:
                 {
                     LPNMLISTVIEW listView = (LPNMLISTVIEW)lParam;
-                    _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     // Note: ListView_SortItems does not support virtual mode,
                     // sort the underlying data and redraw the listview. (dmex)
@@ -758,7 +758,7 @@ INT_PTR CALLBACK PhpMemoryResultsDlgProc(
                     default: return TRUE;
                     }
 
-                    qsort_s(context->Results->Items, context->Results->Count, sizeof(PVOID), sortFunction, context);
+                    PhTnSortItems(context->Results->Items, context->Results->Count, sizeof(PVOID), sortFunction, context);
 
                     ExtendedListView_SetSort(context->ListViewHandle, context->SortColumn, context->SortOrder);
                     //ListView_RedrawItems(context->ListViewHandle, 0, context->Results->Count - 1);

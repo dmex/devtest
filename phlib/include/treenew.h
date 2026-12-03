@@ -889,6 +889,43 @@ PhTreeNewInitialization(
     VOID
     );
 
+/**
+ * A comparison callback used to sort TreeNew nodes or other items.
+ *
+ * \param Item1 A pointer to the first array element.
+ * \param Item2 A pointer to the second array element.
+ * \param Context The context value passed to PhTnSortItems.
+ * \return A negative value if Item1 sorts before Item2, zero if they are equal,
+ * or a positive value if Item1 sorts after Item2.
+ */
+typedef _Function_class_(PH_CM_COMPARE_FUNCTION)
+LONG NTAPI PH_CM_COMPARE_FUNCTION(
+    _In_ PCVOID Item1,
+    _In_ PCVOID Item2,
+    _In_opt_ PVOID Context
+    );
+typedef PH_CM_COMPARE_FUNCTION* PPH_CM_COMPARE_FUNCTION;
+
+/**
+ * Sorts an array of items using a TreeNew comparison callback.
+ *
+ * \param Base A pointer to the first element of the array.
+ * \param NumberOfElements The number of elements in the array.
+ * \param SizeOfElement The size of each element, in bytes.
+ * \param CompareFunction The comparison callback.
+ * \param Context A context value passed to the comparison callback.
+ */
+PHLIBAPI
+VOID
+NTAPI
+PhTnSortItems(
+    _Inout_updates_bytes_(NumberOfElements * SizeOfElement) PVOID Base,
+    _In_ SIZE_T NumberOfElements,
+    _In_ SIZE_T SizeOfElement,
+    _In_ PPH_CM_COMPARE_FUNCTION CompareFunction,
+    _In_opt_ PVOID Context
+    );
+
 FORCEINLINE VOID PhInitializeTreeNewNode(
     _In_ PPH_TREENEW_NODE Node
     )

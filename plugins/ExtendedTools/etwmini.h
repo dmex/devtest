@@ -19,14 +19,16 @@ BOOLEAN EtpDiskListSectionCallback(
     _In_ PVOID Parameter2
     );
 
-int __cdecl EtpDiskListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpDiskListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
-int __cdecl EtpDiskListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpDiskListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
 BOOLEAN EtpNetworkListSectionCallback(
@@ -36,14 +38,16 @@ BOOLEAN EtpNetworkListSectionCallback(
     _In_ PVOID Parameter2
     );
 
-int __cdecl EtpNetworkListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpNetworkListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
-int __cdecl EtpNetworkListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpNetworkListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
 #endif

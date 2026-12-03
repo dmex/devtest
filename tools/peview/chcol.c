@@ -85,10 +85,10 @@ VOID PvShowChooseColumnsDialog(
  * \param elem2 Second column pointer.
  * \return Comparison result.
  */
-static int __cdecl PvColumnsCompareDisplayIndexTn(
-    _In_ const void* Context,
-    _In_ const void* elem1,
-    _In_ const void* elem2
+static LONG NTAPI PvColumnsCompareDisplayIndexTn(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_TREENEW_COLUMN column1 = *(PPH_TREENEW_COLUMN*)elem1;
@@ -105,10 +105,10 @@ static int __cdecl PvColumnsCompareDisplayIndexTn(
  * \param elem2 Second string pointer.
  * \return Comparison result.
  */
-static int __cdecl PvInactiveColumnsCompareNameTn(
-    _In_ const void* Context,
-    _In_ const void* elem1,
-    _In_ const void* elem2
+static LONG NTAPI PvInactiveColumnsCompareNameTn(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PCWSTR column1 = *(PCWSTR*)elem1;
@@ -192,7 +192,7 @@ VOID PvColumnsResetListBox(
     ListBox_ResetContent(ListBoxHandle);
 
     if (CompareFunction)
-        qsort_s(Array->Items, Array->Count, sizeof(ULONG_PTR), CompareFunction, NULL);
+        PhTnSortItems(Array->Items, Array->Count, sizeof(ULONG_PTR), CompareFunction, NULL);
 
     if (!SearchMatchHandle)
     {
@@ -419,7 +419,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                     i++;
                 }
 
-                qsort_s(displayOrderList->Items, displayOrderList->Count, sizeof(PVOID), PvColumnsCompareDisplayIndexTn, NULL);
+                PhTnSortItems(displayOrderList->Items, displayOrderList->Count, sizeof(PVOID), PvColumnsCompareDisplayIndexTn, NULL);
             }
 
             PvColumnsResetListBox(
@@ -645,7 +645,7 @@ INT_PTR CALLBACK PvColumnsDlgProc(
                                 PhAddItemList(context->InactiveListArray, item);
 
                                 // Sort inactive list with new entry
-                                qsort_s(context->InactiveListArray->Items, context->InactiveListArray->Count, sizeof(ULONG_PTR), PvInactiveColumnsCompareNameTn, NULL);
+                                PhTnSortItems(context->InactiveListArray->Items, context->InactiveListArray->Count, sizeof(ULONG_PTR), PvInactiveColumnsCompareNameTn, NULL);
                                 // Find index of new entry in inactive list
                                 ULONG lb_index = PhIndexOfStringInList(context->InactiveListArray, item);
 

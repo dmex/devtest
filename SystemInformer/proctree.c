@@ -2090,9 +2090,10 @@ static VOID PhpUpdateProcessNodeCurrentDirectory(
 }
 
 #define SORT_FUNCTION(Column) PhpProcessTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PhpProcessTreeNewCompare##Column( \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PhpProcessTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID Context \
     ) \
 { \
     PPH_PROCESS_NODE node1 = *(PPH_PROCESS_NODE *)_elem1; \
@@ -3305,7 +3306,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
 
             if (sortList)
             {
-                static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Name),
                     SORT_FUNCTION(Pid),
@@ -3418,7 +3419,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                     SORT_FUNCTION(IoTotalBytes),
                     SORT_FUNCTION(CurrentDirectory),
                 };
-                _CoreCrtNonSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == PHPRTLC_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -3437,7 +3438,7 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort(sortList->Items, sortList->Count, sizeof(PVOID), sortFunction);
+                        PhTnSortItems(sortList->Items, sortList->Count, sizeof(PVOID), sortFunction, NULL);
                     }
                 }
             }

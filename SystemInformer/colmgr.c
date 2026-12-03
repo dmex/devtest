@@ -308,10 +308,10 @@ BOOLEAN PhCmForwardMessage(
  * \param elem2 A pointer to the second node element.
  * \return int Negative if elem1 < elem2, zero if equal, positive if elem1 > elem2.
  */
-static int __cdecl PhCmpSortFunction(
-    _In_ void *context,
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI PhCmpSortFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID context
     )
 {
     PPH_CM_SORT_CONTEXT sortContext = context;
@@ -365,7 +365,7 @@ BOOLEAN PhCmForwardSort(
     sortContext.Context = column->Context;
     sortContext.PostSortFunction = Manager->PostSortFunction;
     sortContext.SortOrder = SortOrder;
-    qsort_s(Nodes, NumberOfNodes, sizeof(PVOID), PhCmpSortFunction, &sortContext);
+    PhTnSortItems(Nodes, NumberOfNodes, sizeof(PVOID), PhCmpSortFunction, &sortContext);
 
     return TRUE;
 }

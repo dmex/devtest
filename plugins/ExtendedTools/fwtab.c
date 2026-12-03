@@ -850,9 +850,10 @@ VOID FwUpdateServiceSid(
 }
 
 #define SORT_FUNCTION(Column) FwTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl FwTreeNewCompare##Column( \
-    _In_ void const* _elem1, \
-    _In_ void const* _elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI FwTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID Context \
     ) \
 { \
     PFW_EVENT_ITEM node1 = *(PFW_EVENT_ITEM *)_elem1; \
@@ -1126,9 +1127,10 @@ BEGIN_SORT_FUNCTION(FqbnName)
 }
 END_SORT_FUNCTION
 
-int __cdecl EtFwNodeNoOrderSortFunction(
-    _In_ void const* _elem1,
-    _In_ void const* _elem2
+LONG NTAPI EtFwNodeNoOrderSortFunction(
+    _In_ PCVOID _elem1,
+    _In_ PCVOID _elem2,
+    _In_opt_ PVOID Context
     )
 {
     PFW_EVENT_ITEM node1 = *(PFW_EVENT_ITEM*)_elem1;
@@ -1173,7 +1175,7 @@ BOOLEAN NTAPI FwTreeNewCallback(
             {
                 if (!node)
                 {
-                    qsort(FwNodeList->Items, FwNodeList->Count, sizeof(PVOID), EtFwNodeNoOrderSortFunction);
+                    PhTnSortItems(FwNodeList->Items, FwNodeList->Count, sizeof(PVOID), EtFwNodeNoOrderSortFunction, NULL);
 
                     getChildren->Children = (PPH_TREENEW_NODE*)FwNodeList->Items;
                     getChildren->NumberOfChildren = FwNodeList->Count;
@@ -1183,7 +1185,7 @@ BOOLEAN NTAPI FwTreeNewCallback(
             {
                 if (!getChildren->Node)
                 {
-                    static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
+                    static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                     {
                         SORT_FUNCTION(Name),
                         SORT_FUNCTION(ProcessId),
@@ -1217,7 +1219,7 @@ BOOLEAN NTAPI FwTreeNewCallback(
                         SORT_FUNCTION(ServiceSids),
                         SORT_FUNCTION(FqbnName),
                     };
-                    _CoreCrtNonSecureSearchSortCompareFunction sortFunction;
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     static_assert(RTL_NUMBER_OF(sortFunctions) == FW_COLUMN_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -1228,7 +1230,7 @@ BOOLEAN NTAPI FwTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort(FwNodeList->Items, FwNodeList->Count, sizeof(PVOID), sortFunction);
+                        PhTnSortItems(FwNodeList->Items, FwNodeList->Count, sizeof(PVOID), sortFunction, NULL);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE*)FwNodeList->Items;

@@ -21,14 +21,16 @@ BOOLEAN EtpNpuListSectionCallback(
     _In_opt_ PVOID Parameter2
     );
 
-int __cdecl EtpNpuListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpNpuListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
-int __cdecl EtpNpuListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpNpuListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     );
 
 #endif

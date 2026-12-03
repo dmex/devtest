@@ -270,9 +270,10 @@ NTSTATUS EspChangeServiceConfig2(
         return PhSvcCallChangeServiceConfig2(ServiceName, InfoLevel, Info);
 }
 
-static int __cdecl EspPrivilegeNameCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI EspPrivilegeNameCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PCWSTR string1 = *(PCWSTR *)elem1;
@@ -420,7 +421,7 @@ INT_PTR CALLBACK EspServiceOtherDlgProc(
                         break;
                     }
 
-                    qsort(choices->Items, choices->Count, sizeof(PWSTR), EspPrivilegeNameCompareFunction);
+                    PhTnSortItems(choices->Items, choices->Count, sizeof(PWSTR), EspPrivilegeNameCompareFunction, NULL);
 
                     while (PhaChoiceDialog(
                         WindowHandle,

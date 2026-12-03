@@ -51,8 +51,8 @@ BOOLEAN EtpNpuListSectionCallback(
         {
             PPH_MINIINFO_LIST_SECTION_SORT_LIST sortList = Parameter1;
 
-            qsort(sortList->List->Items, sortList->List->Count,
-                sizeof(PPH_PROCESS_NODE), EtpNpuListSectionProcessCompareFunction);
+            PhTnSortItems(sortList->List->Items, sortList->List->Count,
+                sizeof(PPH_PROCESS_NODE), EtpNpuListSectionProcessCompareFunction, NULL);
         }
         return TRUE;
     case MiListSectionAssignSortData:
@@ -79,8 +79,8 @@ BOOLEAN EtpNpuListSectionCallback(
         {
             PPH_MINIINFO_LIST_SECTION_SORT_LIST sortList = Parameter1;
 
-            qsort(sortList->List->Items, sortList->List->Count,
-                sizeof(PPH_MINIINFO_LIST_SECTION_SORT_DATA), EtpNpuListSectionNodeCompareFunction);
+            PhTnSortItems(sortList->List->Items, sortList->List->Count,
+                sizeof(PPH_MINIINFO_LIST_SECTION_SORT_DATA), EtpNpuListSectionNodeCompareFunction, NULL);
         }
         return TRUE;
     case MiListSectionGetUsageText:
@@ -105,9 +105,10 @@ BOOLEAN EtpNpuListSectionCallback(
     return FALSE;
 }
 
-int __cdecl EtpNpuListSectionProcessCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpNpuListSectionProcessCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     int result;
@@ -126,9 +127,10 @@ int __cdecl EtpNpuListSectionProcessCompareFunction(
     return result;
 }
 
-int __cdecl EtpNpuListSectionNodeCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+LONG NTAPI EtpNpuListSectionNodeCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_MINIINFO_LIST_SECTION_SORT_DATA data1 = *(PPH_MINIINFO_LIST_SECTION_SORT_DATA *)elem1;

@@ -104,10 +104,10 @@ VOID PhShowChooseColumnsDialog(
  * \param elem2 Second column pointer.
  * \return Comparison result.
  */
-static int __cdecl PhpColumnsCompareDisplayIndexTn(
-    _In_ void* Context,
-    _In_ void const* elem1,
-    _In_ void const* elem2
+static LONG NTAPI PhpColumnsCompareDisplayIndexTn(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PPH_TREENEW_COLUMN column1 = *(PPH_TREENEW_COLUMN *)elem1;
@@ -124,10 +124,10 @@ static int __cdecl PhpColumnsCompareDisplayIndexTn(
  * \param elem2 Second string pointer.
  * \return Comparison result.
  */
-static int __cdecl PhpInactiveColumnsCompareNameTn(
-    _In_ void* Context,
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI PhpInactiveColumnsCompareNameTn(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PCWSTR column1 = *(PCWSTR *)elem1;
@@ -555,7 +555,7 @@ VOID PhpColumnsResetListBox(
     _In_ HWND ListBoxHandle,
     _In_ ULONG_PTR MatchHandle,
     _In_ PPH_LIST Array,
-    _In_opt_ _CoreCrtSecureSearchSortCompareFunction CompareFunction
+    _In_opt_ PPH_CM_COMPARE_FUNCTION CompareFunction
     )
 {
     SendMessage(ListBoxHandle, WM_SETREDRAW, FALSE, 0);
@@ -564,7 +564,7 @@ VOID PhpColumnsResetListBox(
 
     if (CompareFunction)
     {
-        qsort_s(Array->Items, Array->Count, sizeof(ULONG_PTR), CompareFunction, NULL);
+        PhTnSortItems(Array->Items, Array->Count, sizeof(ULONG_PTR), CompareFunction, NULL);
     }
 
     if (!MatchHandle)
@@ -1110,7 +1110,7 @@ INT_PTR CALLBACK PhpColumnsDlgProc(
                     i++;
                 }
 
-                qsort_s(displayOrderList->Items, displayOrderList->Count, sizeof(PVOID), PhpColumnsCompareDisplayIndexTn, NULL);
+                PhTnSortItems(displayOrderList->Items, displayOrderList->Count, sizeof(PVOID), PhpColumnsCompareDisplayIndexTn, NULL);
             }
 
             PhpColumnsResetListBox(

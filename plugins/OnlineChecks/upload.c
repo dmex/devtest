@@ -1223,9 +1223,10 @@ typedef struct _PFILESCANIO_REPORT
 } FILESCANIO_REPORT, *PFILESCANIO_REPORT;
 
 #if defined(FILESCANIO_PROMPT)
-static int __cdecl OnlineChecksFileScanIoCompareFunction(
-    _In_ const void* elem1,
-    _In_ const void* elem2
+static LONG NTAPI OnlineChecksFileScanIoCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PFILESCANIO_REPORT node1 = *(PFILESCANIO_REPORT*)elem1;
@@ -1543,7 +1544,7 @@ NTSTATUS UploadCheckThreadStart(
                             PhAddItemList(reportList, scan_report);
                         }
 
-                        qsort(reportList->Items, reportList->Count, sizeof(PVOID), OnlineChecksFileScanIoCompareFunction);
+                        PhTnSortItems(reportList->Items, reportList->Count, sizeof(PVOID), OnlineChecksFileScanIoCompareFunction, NULL);
 
                         PFILESCANIO_REPORT latest_report = reportList->Items[reportList->Count - 1];
 

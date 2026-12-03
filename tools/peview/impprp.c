@@ -774,10 +774,10 @@ VOID PvDestroyImportNode(
 }
 
 #define SORT_FUNCTION(Column) PvImportTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PvImportTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PvImportTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPV_IMPORT_NODE node1 = *(PPV_IMPORT_NODE *)_elem1; \
@@ -859,7 +859,7 @@ BOOLEAN NTAPI PvImportTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Index),
                     SORT_FUNCTION(Rva),
@@ -870,7 +870,7 @@ BOOLEAN NTAPI PvImportTreeNewCallback(
                     SORT_FUNCTION(Ordinal),
                     SORT_FUNCTION(OrdinalName),
                 };
-                _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == PV_IMPORT_TREE_COLUMN_ITEM_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -881,7 +881,7 @@ BOOLEAN NTAPI PvImportTreeNewCallback(
 
                 if (sortFunction)
                 {
-                    qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                    PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                 }
 
                 getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;

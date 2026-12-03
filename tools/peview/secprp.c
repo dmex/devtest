@@ -391,10 +391,10 @@ VOID PvDestroyCertificateNode(
 }
 
 #define SORT_FUNCTION(Column) PvCertificateTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PvCertificateTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PvCertificateTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPV_CERTIFICATE_NODE node1 = *(PPV_CERTIFICATE_NODE *)_elem1; \
@@ -512,7 +512,7 @@ BOOLEAN NTAPI PvCertificateTreeNewCallback(
             {
                 if (!node)
                 {
-                    static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+                    static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                     {
                         SORT_FUNCTION(Name),
                         SORT_FUNCTION(Index),
@@ -527,7 +527,7 @@ BOOLEAN NTAPI PvCertificateTreeNewCallback(
                         SORT_FUNCTION(SpcProgramName),
                         SORT_FUNCTION(SpcUrl)
                     };
-                    _CoreCrtSecureSearchSortCompareFunction sortFunction;
+                    PPH_CM_COMPARE_FUNCTION sortFunction;
 
                     static_assert(RTL_NUMBER_OF(sortFunctions) == PV_CERTIFICATE_TREE_COLUMN_NAME_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -538,7 +538,7 @@ BOOLEAN NTAPI PvCertificateTreeNewCallback(
 
                     if (sortFunction)
                     {
-                        qsort_s(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
+                        PhTnSortItems(context->NodeList->Items, context->NodeList->Count, sizeof(PVOID), sortFunction, context);
                     }
 
                     getChildren->Children = (PPH_TREENEW_NODE *)context->NodeList->Items;

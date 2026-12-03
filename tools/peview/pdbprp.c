@@ -220,10 +220,10 @@ VOID PvSetOptionsSymbolsList(
 }
 
 #define SORT_FUNCTION(Column) PvSymbolTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl PvSymbolTreeNewCompare##Column( \
-    _In_ void *_context, \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI PvSymbolTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID _context \
     ) \
 { \
     PPV_SYMBOL_NODE node1 = *(PPV_SYMBOL_NODE *)_elem1; \
@@ -344,7 +344,7 @@ BOOLEAN NTAPI PvSymbolTreeNewCallback(
             PPH_TREENEW_GET_CHILDREN getChildren = Parameter1;
             PPH_LIST list;
 
-            static CONST _CoreCrtSecureSearchSortCompareFunction sortFunctions[] =
+            static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
             {
                 SORT_FUNCTION(Index),   // TREE_COLUMN_ITEM_INDEX
                 SORT_FUNCTION(Type),    // TREE_COLUMN_ITEM_TYPE
@@ -371,7 +371,7 @@ BOOLEAN NTAPI PvSymbolTreeNewCallback(
                 if (context->TreeNewSortOrder != NoSortOrder &&
                     context->TreeNewSortColumn < TREE_COLUMN_ITEM_MAXIMUM)
                 {
-                    qsort_s(list->Items, list->Count, sizeof(PVOID),
+                    PhTnSortItems(list->Items, list->Count, sizeof(PVOID),
                         sortFunctions[context->TreeNewSortColumn], context);
                 }
 

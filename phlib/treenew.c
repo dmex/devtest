@@ -371,6 +371,59 @@ RTL_ATOM PhTreeNewInitialization(
     return RegisterClassEx(&wcex);
 }
 
+typedef struct _PH_TN_SORT_CONTEXT
+{
+    PPH_CM_COMPARE_FUNCTION CompareFunction;
+    PVOID Context;
+} PH_TN_SORT_CONTEXT, *PPH_TN_SORT_CONTEXT;
+
+/**
+ * Adapts the CRT qsort_s comparison convention to PH_CM_COMPARE_FUNCTION.
+ *
+ * \param Context A pointer to a PH_TN_SORT_CONTEXT structure.
+ * \param Element1 A pointer to the first array element.
+ * \param Element2 A pointer to the second array element.
+ * \return The result of the TreeNew comparison callback.
+ */
+static int __cdecl PhTnpSortItemsThunk(
+    _In_ void* Context,
+    _In_ const void* Element1,
+    _In_ const void* Element2
+    )
+{
+    PPH_TN_SORT_CONTEXT sortContext = (PPH_TN_SORT_CONTEXT)Context;
+
+    return (int)sortContext->CompareFunction(Element1, Element2, sortContext->Context);
+}
+
+/**
+ * Sorts an array of items using a TreeNew comparison callback.
+ *
+ * \param Base A pointer to the first element of the array.
+ * \param NumberOfElements The number of elements in the array.
+ * \param SizeOfElement The size of each element, in bytes.
+ * \param CompareFunction The comparison callback.
+ * \param Context A context value passed to the comparison callback.
+ */
+VOID NTAPI PhTnSortItems(
+    _Inout_updates_bytes_(NumberOfElements * SizeOfElement) PVOID Base,
+    _In_ SIZE_T NumberOfElements,
+    _In_ SIZE_T SizeOfElement,
+    _In_ PPH_CM_COMPARE_FUNCTION CompareFunction,
+    _In_opt_ PVOID Context
+    )
+{
+    PH_TN_SORT_CONTEXT sortContext;
+
+    if (NumberOfElements < 2)
+        return;
+
+    sortContext.CompareFunction = CompareFunction;
+    sortContext.Context = Context;
+
+    qsort_s(Base, NumberOfElements, SizeOfElement, PhTnpSortItemsThunk, &sortContext);
+}
+
 /**
  * Window procedure for the treenew control.
  *

@@ -525,9 +525,10 @@ VOID EtTickDiskNodes(
 }
 
 #define SORT_FUNCTION(Column) EtpDiskTreeNewCompare##Column
-#define BEGIN_SORT_FUNCTION(Column) static int __cdecl EtpDiskTreeNewCompare##Column( \
-    _In_ const void *_elem1, \
-    _In_ const void *_elem2 \
+#define BEGIN_SORT_FUNCTION(Column) static LONG NTAPI EtpDiskTreeNewCompare##Column( \
+    _In_ PCVOID _elem1, \
+    _In_ PCVOID _elem2, \
+    _In_opt_ PVOID Context \
     ) \
 { \
     PET_DISK_NODE node1 = *(PET_DISK_NODE *)_elem1; \
@@ -677,7 +678,7 @@ BOOLEAN NTAPI EtpDiskTreeNewCallback(
 
             if (!getChildren->Node)
             {
-                static CONST _CoreCrtNonSecureSearchSortCompareFunction sortFunctions[] =
+                static CONST PPH_CM_COMPARE_FUNCTION sortFunctions[] =
                 {
                     SORT_FUNCTION(Process),
                     SORT_FUNCTION(Pid),
@@ -695,7 +696,7 @@ BOOLEAN NTAPI EtpDiskTreeNewCallback(
                     SORT_FUNCTION(WriteBytes),
                     SORT_FUNCTION(TotalBytes),
                 };
-                _CoreCrtNonSecureSearchSortCompareFunction sortFunction;
+                PPH_CM_COMPARE_FUNCTION sortFunction;
 
                 static_assert(RTL_NUMBER_OF(sortFunctions) == ETDSTNC_MAXIMUM, "SortFunctions must equal maximum.");
 
@@ -706,7 +707,7 @@ BOOLEAN NTAPI EtpDiskTreeNewCallback(
 
                 if (sortFunction)
                 {
-                    qsort(DiskNodeList->Items, DiskNodeList->Count, sizeof(PVOID), sortFunction);
+                    PhTnSortItems(DiskNodeList->Items, DiskNodeList->Count, sizeof(PVOID), sortFunction, NULL);
                 }
 
                 getChildren->Children = (PPH_TREENEW_NODE *)DiskNodeList->Items;

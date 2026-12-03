@@ -35,9 +35,10 @@ static PPH_STRING NormalizeDiskDeviceInterfacePath(
     return normalizedPath;
 }
 
-static int __cdecl DiskEntryCompareFunction(
-    _In_ const void *elem1,
-    _In_ const void *elem2
+static LONG NTAPI DiskEntryCompareFunction(
+    _In_ PCVOID elem1,
+    _In_ PCVOID elem2,
+    _In_opt_ PVOID Context
     )
 {
     PDISK_ENUM_ENTRY entry1 = *(PDISK_ENUM_ENTRY *)elem1;
@@ -493,7 +494,7 @@ VOID FindDiskDrives(
     PhDevFreeObjects(deviceCount, deviceObjects);
 
     // Sort the entries
-    qsort(deviceList->Items, deviceList->Count, sizeof(PVOID), DiskEntryCompareFunction);
+    PhTnSortItems(deviceList->Items, deviceList->Count, sizeof(PVOID), DiskEntryCompareFunction, NULL);
 
     PhAcquireQueuedLockShared(&DiskDevicesListLock);
     for (ULONG i = 0; i < deviceList->Count; i++)
