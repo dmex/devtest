@@ -92,7 +92,8 @@ typedef struct _PH_TOKEN_ATTRIBUTES
     {
         ULONG Elevated : 1;
         ULONG ElevationType : 2;
-        ULONG SpareBits : 29;
+        ULONG TamperProtected : 1;
+        ULONG SpareBits : 28;
     };
     ULONG Spare;
     PSID TokenSid;
@@ -1547,6 +1548,14 @@ PhGetTokenIsAppContainer(
 PHLIBAPI
 NTSTATUS
 NTAPI
+PhGetTokenIsTamperProtected(
+    _In_ HANDLE TokenHandle,
+    _Out_ PBOOLEAN IsTamperProtected
+    );
+
+PHLIBAPI
+NTSTATUS
+NTAPI
 PhGetTokenAppContainerNumber(
     _In_ HANDLE TokenHandle,
     _Out_ PULONG AppContainerNumber
@@ -1671,6 +1680,30 @@ NTAPI
 PhGetTokenAppContainerSid(
     _In_ HANDLE TokenHandle,
     _Out_ PPH_TOKEN_APPCONTAINER AppContainerSid
+    );
+
+PHLIBAPI
+NTSTATUS
+NTAPI
+PhGetTokenAppIdentitySid(
+    _In_ HANDLE TokenHandle,
+    _Out_ PPH_TOKEN_APPCONTAINER AppIdentitySid
+    );
+
+PHLIBAPI
+NTSTATUS
+NTAPI
+PhGetTokenAppInstanceSid(
+    _In_ HANDLE TokenHandle,
+    _Out_ PPH_TOKEN_APPCONTAINER AppInstanceSid
+    );
+
+PHLIBAPI
+NTSTATUS
+NTAPI
+PhGetTokenAppSuiteSid(
+    _In_ HANDLE TokenHandle,
+    _Out_ PPH_TOKEN_APPCONTAINER AppSuiteSid
     );
 
 PHLIBAPI

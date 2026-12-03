@@ -1380,7 +1380,7 @@ static VOID PhpUpdateProcessNodeImage(
                     imageMachine = mappedImage.NtHeaders->FileHeader.Machine;
                     imageTimeDateStamp = mappedImage.NtHeaders->FileHeader.TimeDateStamp;
                     imageCharacteristics = mappedImage.NtHeaders->FileHeader.Characteristics;
-    
+
                     if (mappedImage.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC)
                     {
                         imageSubsystem = ((PIMAGE_OPTIONAL_HEADER32)&mappedImage.NtHeaders->OptionalHeader)->Subsystem;
@@ -1390,7 +1390,7 @@ static VOID PhpUpdateProcessNodeImage(
                     {
                         imageSubsystem = ((PIMAGE_OPTIONAL_HEADER64)&mappedImage.NtHeaders->OptionalHeader)->Subsystem;
                         imageDllCharacteristics = ((PIMAGE_OPTIONAL_HEADER64)&mappedImage.NtHeaders->OptionalHeader)->DllCharacteristics;
-                    }            
+                    }
 #ifdef _ARM64_
                     if (imageMachine == IMAGE_FILE_MACHINE_AMD64 || imageMachine == IMAGE_FILE_MACHINE_ARM64)
                     {
@@ -2964,6 +2964,10 @@ BEGIN_SORT_FUNCTION(Protection)
             if (sortResult == 0)
             {
                 sortResult = ucharcmp(processItem1->Protection.Level, processItem2->Protection.Level);
+                if (sortResult == 0)
+                {
+                    sortResult = ucharcmp((BOOLEAN)processItem1->IsTamperProtected, (BOOLEAN)processItem2->IsTamperProtected);
+                }
             }
         }
     }
@@ -4538,11 +4542,13 @@ BOOLEAN NTAPI PhpProcessTreeNewCallback(
                 {
                     if (processItem->Protection.Level ||
                         processItem->IsSecureProcess ||
-                        processItem->IsProtectedProcess)
+                        processItem->IsProtectedProcess ||
+                        processItem->IsTamperProtected)
                     {
                         PhMoveReference(&node->ProtectionText, PhGetProcessProtectionString(
                             processItem->Protection,
-                            (BOOLEAN)processItem->IsSecureProcess
+                            (BOOLEAN)processItem->IsSecureProcess,
+                            (BOOLEAN)processItem->IsTamperProtected
                             ));
                         getCellText->Text = PhGetStringRef(node->ProtectionText);
                     }
