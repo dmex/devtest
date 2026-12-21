@@ -128,17 +128,17 @@ if not "%DvlStatus%"=="0" (
 set "DvlFound=false"
 for %%F in ("KSystemInformer\*.DVL.XML") do (
     copy /y "%%~fF" "%DvlPlatformDir%\" >nul
-    if errorlevel 1 (
-        echo [-] Failed to copy the DVL to %DvlPlatformDir%.
-        exit /b 1
-    )
+    if errorlevel 1 (
+        echo [-] Failed to copy the DVL to %DvlPlatformDir%.
+        exit /b 1
+    )
     set "DvlFound=true"
 )
 copy /y "%DvlSarif%" "%DvlPlatformDir%\" >nul
-if errorlevel 1 (
-    echo [-] Failed to copy the SARIF to %DvlPlatformDir%.
-    exit /b 1
-)
+if errorlevel 1 (
+    echo [-] Failed to copy the SARIF to %DvlPlatformDir%.
+    exit /b 1
+)
 call :DeleteProjectResults
 
 if /i not "%DvlFound%"=="true" (
@@ -167,11 +167,8 @@ REM ----------------------------------------------------------------------------
 :ParseArgs
 if "%~1"=="" exit /b 0
 if /i "%~1"=="x64" set "DVL_PLATFORMS=%DVL_PLATFORMS% x64"
-
 if /i "%~1"=="arm64" set "DVL_PLATFORMS=%DVL_PLATFORMS% ARM64"
-
 if /i "%~1"=="nopause" set "SuppressPause=true"
-
 shift
 goto parseArgs
 

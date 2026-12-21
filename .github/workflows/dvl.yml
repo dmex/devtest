@@ -1,0 +1,94 @@
+name: 'Driver DVL'
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: 'Platforms to analyze'
+        required: false
+        default: 'x64 arm64'
+        type: choice
+        options:
+          - 'x64 arm64'
+          - 'x64'
+          - 'arm64'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: driver-dvl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  driver_dvl:
+    name: driver-dvl
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: NuGet Cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        with:
+          path: |
+            packages
+            ~\.nuget\packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.config', '**/*.csproj', '**/Directory.Packages.props', '**/packages.lock.json', '**/NuGet.Config', '**/global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: NuGet Restore
+        shell: cmd
+        run: nuget restore .\packages.config -PackagesDirectory .\packages\
+
+      - name: Build Tools
+        shell: cmd
+        run: build\build_init.cmd
+
+      - name: Setup CodeQL CLI
+        shell: pwsh
+        run: |
+          $codeqlVersion = '2.27.7'
+          $cachedExe = "C:\hostedtoolcache\windows\CodeQL\$codeqlVersion\x64\codeql\codeql.exe"
+          if (Test-Path $cachedExe) {
+            Write-Host "Using cached CodeQL CLI: $cachedExe"
+            "CODEQL_PATH=$cachedExe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          } else {
+            $zipPath = Join-Path $env:RUNNER_TEMP "codeql-win64.zip"
+            $extractDir = Join-Path $env:RUNNER_TEMP "codeql-cli"
+            $url = "https://github.com/github/codeql-cli-binaries/releases/download/v$codeqlVersion/codeql-win64.zip"
+            Write-Host "Downloading CodeQL CLI $codeqlVersion from $url"
+            curl.exe -fsSL -o $zipPath $url
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+            tar.exe -xf $zipPath -C $extractDir
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $codeqlExe = Join-Path $extractDir "codeql\codeql.exe"
+            if (-not (Test-Path $codeqlExe)) {
+              Write-Error "codeql.exe not found at $codeqlExe"
+              exit 1
+            }
+            "CODEQL_PATH=$codeqlExe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          }
+
+      - name: Run build_zdriver_dvl.cmd
+        shell: cmd
+        env:
+          DVL_ARGS: ${{ inputs.platforms || 'x64 arm64' }}
+        run: |
+          echo CODEQL_PATH=%CODEQL_PATH%
+          "%CODEQL_PATH%" version
+          call build\build_zdriver_dvl.cmd %DVL_ARGS% nopause
+
+      - name: Upload DVL Artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # 7.0.2
+        with:
+          name: driver-dvl
+          path: |
+            build/output/dvl/**
+            !build/output/dvl/db/**
+          if-no-files-found: warn
