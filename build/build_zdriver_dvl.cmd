@@ -158,9 +158,9 @@ REM   %* - Optional tokens such as x64, arm64, or nopause.
 REM -----------------------------------------------------------------------------
 :ParseArgs
 if "%~1"=="" exit /b 0
-if /i "%~1"=="x64" set "DVL_PLATFORMS=%DVL_PLATFORMS% x64" & shift & goto parseArgs
-if /i "%~1"=="arm64" set "DVL_PLATFORMS=%DVL_PLATFORMS% ARM64" & shift & goto parseArgs
-if /i "%~1"=="nopause" set "SuppressPause=true" & shift & goto parseArgs
+if /i "%~1"=="x64" set "DVL_PLATFORMS=%DVL_PLATFORMS% x64"
+if /i "%~1"=="arm64" set "DVL_PLATFORMS=%DVL_PLATFORMS% ARM64"
+if /i "%~1"=="nopause" set "SuppressPause=true"
 shift
 goto parseArgs
 
