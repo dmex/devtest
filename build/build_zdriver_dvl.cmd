@@ -83,6 +83,7 @@ REM Parameters:
 REM   %~1 - Solution platform (x64, ARM64).
 REM -----------------------------------------------------------------------------
 :GenerateDvl
+setlocal enabledelayedexpansion
 set "DvlPlatform=%~1"
 set "DvlDatabase=%DvlDatabaseDir%\%DvlPlatform%"
 set "DvlPlatformDir=%DvlOutputDir%\%DvlPlatform%"
@@ -97,6 +98,8 @@ call :DeleteProjectResults
 
 call :CleanupPath "%DvlDatabase%"
 call :CleanupPath "%DvlPlatformDir%"
+call :EnsureDirectory "%DvlDatabaseDir%"
+if errorlevel 1 exit /b %errorlevel%
 call :EnsureDirectory "%DvlPlatformDir%"
 if errorlevel 1 exit /b %errorlevel%
 

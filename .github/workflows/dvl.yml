@@ -44,7 +44,23 @@ jobs:
         shell: cmd
         run: nuget restore .\packages.config -PackagesDirectory .\packages\
 
+      - name: BuildTools Cache
+        id: custombuildtool-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        with:
+          path: tools/CustomBuildTool/bin/Release/**
+          key: custombuildtool-${{ runner.os }}-${{ hashFiles('tools/CustomBuildTool/**', '!tools/CustomBuildTool/bin/**') }}
+          restore-keys: custombuildtool-${{ runner.os }}-
+
+      - name: BuildThirdParty Cache
+        id: thirdparty-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # 6.1.0
+        with:
+          path: tools/thirdparty/**
+          key: thirdparty-${{ runner.os }}-${{ hashFiles('tools/thirdparty/**', '!tools/thirdparty/bin/**') }}
+
       - name: Build Tools
+        if: steps.custombuildtool-cache.outputs.cache-hit != 'true' || steps.thirdparty-cache.outputs.cache-hit != 'true'
         shell: cmd
         run: build\build_init.cmd
 
