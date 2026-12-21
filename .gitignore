@@ -176,6 +176,8 @@ repomix-output.*
 **/bin/
 **/out/
 build/output/
+KSystemInformer/*.sarif
+KSystemInformer/*.DVL.XML
 plugins-extra/
 sdk/
 target/
